@@ -1,14 +1,35 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, StrictMode } from 'react';
+import {createRoot} from 'react-dom/client';
 import { ChevronLeft, ChevronRight, Plus, Calendar, Clock, MapPin, X, Edit2, Trash2 } from 'lucide-react';
 import './App.css';
 
+import LoadingWidget from './pages/LoadingWidget';  
+
+import Login from './pages/Login';
+
+
+import { createClient } from '@supabase/supabase-js'
+
+
+
 const CalendarApp = () => {
+
+  const supabaseUrl = 'https://neriqcpypbujmnkhlaao.supabase.co';
+  const supabaseKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5lcmlxY3B5cGJ1am1ua2hsYWFvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTI3MDY5ODUsImV4cCI6MjA2ODI4Mjk4NX0.vHW-vAKS_J2eWefdZVSoch03MuBTbhxneNDGwZ_gBRo";
+  const supabase = createClient(supabaseUrl, supabaseKey);
+
+  const [loggedIn, setLoggedIn] = useState(false);
+  const [session, setSession] = useState(null);
+  const [user, setUser] = useState(null);
+  
+
   const [currentDate, setCurrentDate] = useState(new Date());
   const [view, setView] = useState('week'); // month, week, day
   const [events, setEvents] = useState([]);
   const [showEventModal, setShowEventModal] = useState(false);
   const [selectedDate, setSelectedDate] = useState(null);
   const [editingEvent, setEditingEvent] = useState(null);
+  
   const [eventForm, setEventForm] = useState({
     title: '',
     description: '',
@@ -17,9 +38,27 @@ const CalendarApp = () => {
     endDate: '',
     endTime: '',
     location: '',
-    color: '#3b82f6'
+    color: '#3b82f6',
+    createdBy: 'User',
+    repeat: 'none'
   });
+  
+  // displays loading widget if isLoading is true
 
+
+
+  const [isLoading, setIsLoading] = useState(false);
+  const [hasLoaded, setHasLoaded] = useState(false);
+  /*
+  const {
+    isAuthenticated,
+    authIsLoading,
+    error,
+    user,
+    loginWithRedirect,
+    logout
+  } = useAuth0();
+  */
   const colors = [
     { name: 'Blue', value: '#3b82f6' },
     { name: 'Green', value: '#10b981' },
@@ -29,6 +68,43 @@ const CalendarApp = () => {
     { name: 'Pink', value: '#ec4899' }
   ];
 
+  const fetchEvents = async () => {
+    console.log("Attempting to fetch events");
+    if (!user) return; // Don't fetch if no user
+
+    console.log("User is logged in. User ID:", user.id);
+
+    try {
+      setIsLoading(true);
+      const response = await fetch(`https://enfocalendar-backend-3.onrender.com/calendar/data?createdBy=${user.id}`);
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      const data = await response.json();
+      setEvents(data.data || []);
+    } catch (error) {
+      console.error('Error fetching events:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleLogout =  () => {
+    try {
+      const { error } =  supabase.auth.signOut();
+      if (error) {
+        console.error('Error signing out:', error);
+      } else {
+        setLoggedIn(false);
+        setUser(null);
+      }
+    } catch (error) {
+      
+      console.error('Error during logout:', error);
+
+    }
+  };
+  
   // Generate calendar days for month view
   const getCalendarDays = () => {
     const year = currentDate.getFullYear();
@@ -201,7 +277,8 @@ const CalendarApp = () => {
         endDate: dateStr,
         endTime: '10:00',
         location: '',
-        color: '#3b82f6'
+        color: '#3b82f6',
+        createdBy: user.uid
       });
       setEventForm(prevForm => ({
         ...prevForm,
@@ -224,57 +301,69 @@ const CalendarApp = () => {
   };
 
   // Save event
-  const saveEvent = () => {
+  const saveEvent = async () => {
     if (!eventForm.title.trim()) return;
-    
-    const newEvent = {
-      id: editingEvent ? editingEvent.id : Date.now(),
-      ...eventForm
-    };
 
-    if (editingEvent) {
-      setEvents(events.map(e => e.id === editingEvent.id ? newEvent : e));
-    } else {
-      setEvents([...events, newEvent]);
-      // create identical events for the next 30 days if repeat is selected, including weekdays only
-      if (eventForm.repeat !== 'none') {
-        const repeatCount = eventForm.repeat === 'daily' ? 30 : 
-                           eventForm.repeat === 'weekly' ? 4 : 
-                           eventForm.repeat === 'monthly' ? 1 : 0;
+    try {
+      setIsLoading(true);
+      console.log('Saving event:', eventForm);
 
-        for (let i = 1; i <= repeatCount; i++) {
-          const newDate = new Date(newEvent.startDate);
-          if (eventForm.repeat === 'daily') {
-            newDate.setDate(newDate.getDate() + i);
-          } else if (eventForm.repeat === 'weekly') {
-            newDate.setDate(newDate.getDate() + (i * 7));
-          } else if (eventForm.repeat === 'monthly') {
-            newDate.setMonth(newDate.getMonth() + i);
-          }
-          setEvents(prevEvents => [
-            ...prevEvents,
-            {
-              ...newEvent,
-              id: Date.now() + i, // Ensure unique ID
-              startDate: newDate.toISOString().split('T')[0],
-              endDate: newDate.toISOString().split('T')[0]
-            }
-          ]);
-        }
+      const eventData = {
+        ...eventForm,
+        createdBy: user?.id || 'User',
+        title: eventForm.title.trim(),
       }
-    }
-    
-    setShowEventModal(false);
-    setEditingEvent(null);
 
-    // Log the event data after saving it
-    console.log('Event saved:', newEvent);
+      const url = editingEvent
+        ? `https://enfocalendar-backend-3.onrender.com/calendar/data/${editingEvent._id}`
+        : 'https://enfocalendar-backend-3.onrender.com/calendar/data';
+
+      const method = editingEvent ? 'PUT' : 'POST';
+
+      const response = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(eventData)
+      });
+      console.log('Response:', response);
+
+      if (response.ok) {
+        const data = await response.json();
+        console.log('Event saved:', data);
+        await fetchEvents(); // Refresh events after saving
+        setShowEventModal(false);
+        setEditingEvent(null);
+      }
+      else{
+        const errorData = await response.json();
+        console.error('Error saving event:', errorData);
+        
+      }
+    } catch (error) {
+      console.error('Error saving event:', error);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   // Delete event
-  const deleteEvent = (eventId) => {
-    setEvents(events.filter(e => e.id !== eventId));
-    setShowEventModal(false);
+  const deleteEvent = async (eventId) => {
+    console.log('Deleting event with ID:', eventId); // Add this line
+    try {
+      setIsLoading(true);
+      const response = await fetch(`https://enfocalendar-backend-3.onrender.com/calendar/data/${eventId}`, {
+        method: 'DELETE'
+      });
+
+      if (response.ok) {
+        await fetchEvents(); // Refresh events after deleting
+        setShowEventModal(false);
+      }
+    } catch (error) {
+      console.error('Error deleting event:', error);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   // Get week days for week view
@@ -500,248 +589,313 @@ const CalendarApp = () => {
       </div>
     );
   };
+  const checkIfLoggedIn = async () => {
+    const { data: { user } } = await supabase.auth.getUser();
+    
+    if (user) {
+        console.log('User is logged in:', user.email);
+        return true;
+    } else {
+        console.log('User is not logged in');
+        return false;
+    }
+  };
+  // fetch of events and check for authentication
+  useEffect(() => {
+    //fetchEvents();
+
+    if (checkIfLoggedIn() == true) {
+      setLoggedIn(true);
+    }
+  }, []);
+  useEffect(() => {
+    async function getUser() {
+      console.log('getUser function called'); // Debug log
+      try {
+        const { data: { user }, error } = await supabase.auth.getUser();
+        if (error) {
+          throw error;
+        }
+        if (user) {
+          setUser(user);
+          setLoggedIn(true);
+          console.log('user is logged in');
+          await fetchEvents();
+        }
+      } catch (error) {
+        setLoggedIn(false);
+        console.error('Error getting user:', error.message);
+      }
+      finally {
+        
+        setIsLoading(false);
+        setHasLoaded(true);
+      }
+    }
+    getUser();
+  }, []);
+  useEffect(() => {
+    if (loggedIn && user) {
+      fetchEvents();
+    }
+  }, [loggedIn, user]);
 
   return (
-    <div className="app-container">
-      {/* Header */}
-      <div className="header">
-        <div className="header-left">
-          <h1 className="app-title">
-            <Calendar className="app-icon" />
-            Calendar
-          </h1>
-          <button
-            onClick={() => setCurrentDate(new Date())}
-            className="today-button"
-          >
-            Today
-          </button>
-        </div>
-        
-        <div className="header-right">
-          <div className="navigation">
-            <button
-              onClick={() => navigate(-1)}
-              className="nav-button"
-            >
-              <ChevronLeft className="icon-medium" />
-            </button>
-            <button
-              onClick={() => navigate(1)}
-              className="nav-button"
-            >
-              <ChevronRight className="icon-medium" />
-            </button>
-          </div>
-          
-          <div className="current-date-display">
-            {view === 'month' && currentDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
-            {view === 'week' && `Week of ${getWeekDays()[0].toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`}
-            {view === 'day' && currentDate.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
-          </div>
-          
-          <div className="view-switcher">
-            {['month', 'week', 'day'].map(viewType => (
-              <button
-                key={viewType}
-                onClick={() => setView(viewType)}
-                className={`view-button ${view === viewType ? 'active' : ''}`}
-              >
-                {viewType}
-              </button>
-            ))}
-          </div>
-          
-          <button
-            onClick={() => openEventModal()}
-            className="new-event-button"
-          >
-            <Plus className="icon-small" />
-            New Event
-          </button>
-        </div>
-      </div>
 
-      {/* Calendar Views */}
-      <div className="calendar-container">
-        {view === 'month' && renderMonthView()}
-        {view === 'week' && renderWeekView()}
-        {view === 'day' && renderDayView()}
-      </div>
-
-      {/* Event Modal */}
-      {showEventModal && (
-        <div className="modal-backdrop">
-          <div className="modal-container">
-            <div className="modal-header">
-              <h2 className="modal-title">
-                {editingEvent ? 'Edit Event' : 'New Event'}
-              </h2>
+    <
+    >
+      
+      {loggedIn ? (
+        <div className="app-container">
+          {/* Header */}
+          <div className="header">
+            <div className="header-left">
+              <h1 className="app-title"  onClick={handleLogout}>
+                
+              
+                Enfocalendar
+              </h1>
               <button
-                onClick={() => setShowEventModal(false)}
-                className="close-button"
+                onClick={() => setCurrentDate(new Date())}
+                className="today-button"
               >
-                <X className="icon-medium" />
+                Today
               </button>
             </div>
             
-            <div className="form-container">
-              <div className="form-group">
-                <label className="form-label">
-                  Event Title
-                </label>
-                <input
-                  type="text"
-                  value={eventForm.title}
-                  onChange={(e) => setEventForm({...eventForm, title: e.target.value})}
-                  className="form-input"
-                  placeholder="Enter event title"
-                />
-              </div>
-              
-              <div className="form-group">
-                <label className="form-label">
-                  Description
-                </label>
-                <textarea
-                  value={eventForm.description}
-                  onChange={(e) => setEventForm({...eventForm, description: e.target.value})}
-                  className="form-textarea"
-                  rows="3"
-                  placeholder="Enter description (optional)"
-                />
-              </div>
-              
-              <div className="form-row">
-                <div className="form-group">
-                  <label className="form-label">
-                    Start Date
-                  </label>
-                  <input
-                    type="date"
-                    value={eventForm.startDate}
-                    onChange={(e) => setEventForm({...eventForm, startDate: e.target.value, endDate: e.target.value})}
-                    className="form-input"
-                  />
-                </div>
-                <div className="form-group">
-                  <label className="form-label">
-                    Start Time
-                  </label>
-                  <input
-                    type="time"
-                    value={eventForm.startTime}
-                    onChange={(e) => setEventForm({...eventForm, startTime: e.target.value, endTime: e.target.value})}
-                    className="form-input"
-                  />
-                </div>
-              </div>
-              
-              <div className="form-row">
-                <div className="form-group">
-                  <label className="form-label">
-                    End Date
-                  </label>
-                  <input
-                    type="date"
-                    value={eventForm.endDate}
-                    onChange={(e) => setEventForm({...eventForm, endDate: e.target.value})}
-                    className="form-input"
-                  />
-                </div>
-                <div className="form-group">
-                  <label className="form-label">
-                    End Time
-                  </label>
-                  <input
-                    type="time"
-                    value={eventForm.endTime}
-                    onChange={(e) => setEventForm({...eventForm, endTime: e.target.value})}
-                    className="form-input"
-                  />
-                </div>
-              </div>
-              
-              <div className="form-group">
-                <label className="form-label">
-                  Location
-                </label>
-                <input
-                  type="text"
-                  value={eventForm.location}
-                  onChange={(e) => setEventForm({...eventForm, location: e.target.value})}
-                  className="form-input"
-                  placeholder="Enter location (optional)"
-                />
-              </div>
-              
-              <div className="form-group">
-                <label className="form-label">
-                  Color
-                </label>
-                <div className="color-picker">
-                  {colors.map(color => (
-                    <button
-                      key={color.value}
-                      onClick={() => setEventForm({...eventForm, color: color.value})}
-                      className={`color-button ${eventForm.color === color.value ? 'selected' : ''}`}
-                      style={{ backgroundColor: color.value }}
-                    />
-                  ))}
-                </div>
-              </div>
-
-              {/** repeat */}
-              <div className="form-group">
-                <label className="form-label">
-                  Repeat
-                </label>
-                <select
-                  value={eventForm.repeat}
-                  onChange={(e) => setEventForm({...eventForm, repeat: e.target.value})}
-                  className="form-select"
+            <div className="header-right">
+              <div className="navigation">
+                <button
+                  onClick={() => navigate(-1)}
+                  className="nav-button"
                 >
-                  <option value="none">None</option>
-                  <option value="daily">Daily</option>
-                  <option value="weekly">Weekly</option>
-                  <option value="monthly">Monthly</option>
-                  <option value="weekdays">Weekdays Only</option>
-                  
-                </select>
+                  <ChevronLeft className="icon-medium" />
+                </button>
+                <button
+                  onClick={() => navigate(1)}
+                  className="nav-button"
+                >
+                  <ChevronRight className="icon-medium" />
+                </button>
               </div>
-            </div>
-            
-            <div className="modal-footer">
-              <div className="modal-footer-left">
-                {editingEvent && (
+              
+              <div className="current-date-display">
+                {view === 'month' && currentDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
+                {view === 'week' && `Week of ${getWeekDays()[0].toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`}
+                {view === 'day' && currentDate.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
+              </div>
+              
+              <div className="view-switcher">
+                {['month', 'week', 'day'].map(viewType => (
                   <button
-                    onClick={() => deleteEvent(editingEvent.id)}
-                    className="delete-button"
+                    key={viewType}
+                    onClick={() => setView(viewType)}
+                    className={`view-button ${view === viewType ? 'active' : ''}`}
                   >
-                    <Trash2 className="icon-small" />
-                    Delete
+                    {viewType}
                   </button>
-                )}
+                ))}
               </div>
-              <div className="modal-footer-right">
-                <button
-                  onClick={() => setShowEventModal(false)}
-                  className="cancel-button"
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={saveEvent}
-                  className="save-button"
-                >
-                  {editingEvent ? 'Update' : 'Create'}
-                </button>
-              </div>
+              
+              <button
+                onClick={() => openEventModal()}
+                className="new-event-button"
+              >
+                <Plus className="icon-small" />
+                New Event
+              </button>
             </div>
           </div>
+
+          {/* Calendar Views */}
+          <div className="calendar-container">
+            {view === 'month' && renderMonthView()}
+            {view === 'week' && renderWeekView()}
+            {view === 'day' && renderDayView()}
+          </div>
+
+          {/* Event Modal */}
+          {showEventModal && (
+            <div className="modal-backdrop">
+              <div className="modal-container">
+                <div className="modal-header">
+                  <h2 className="modal-title">
+                    {editingEvent ? 'Edit Event' : 'New Event'}
+                  </h2>
+                  <button
+                    onClick={() => setShowEventModal(false)}
+                    className="close-button"
+                  >
+                    <X className="icon-medium" />
+                  </button>
+                </div>
+                
+                <div className="form-container">
+                  <div className="form-group">
+                    <label className="form-label">
+                      Event Title
+                    </label>
+                    <input
+                      type="text"
+                      value={eventForm.title}
+                      onChange={(e) => setEventForm({...eventForm, title: e.target.value})}
+                      className="form-input"
+                      placeholder="Enter event title"
+                    />
+                  </div>
+                  
+                  <div className="form-group">
+                    <label className="form-label">
+                      Description
+                    </label>
+                    <textarea
+                      value={eventForm.description}
+                      onChange={(e) => setEventForm({...eventForm, description: e.target.value})}
+                      className="form-textarea"
+                      rows="3"
+                      placeholder="Enter description (optional)"
+                    />
+                  </div>
+                  
+                  <div className="form-row">
+                    <div className="form-group">
+                      <label className="form-label">
+                        Start Date
+                      </label>
+                      <input
+                        type="date"
+                        value={eventForm.startDate}
+                        onChange={(e) => setEventForm({...eventForm, startDate: e.target.value, endDate: e.target.value})}
+                        className="form-input"
+                      />
+                    </div>
+                    <div className="form-group">
+                      <label className="form-label">
+                        Start Time
+                      </label>
+                      <input
+                        type="time"
+                        value={eventForm.startTime}
+                        onChange={(e) => setEventForm({...eventForm, startTime: e.target.value, endTime: e.target.value})}
+                        className="form-input"
+                      />
+                    </div>
+                  </div>
+                  
+                  <div className="form-row">
+                    <div className="form-group">
+                      <label className="form-label">
+                        End Date
+                      </label>
+                      <input
+                        type="date"
+                        value={eventForm.endDate}
+                        onChange={(e) => setEventForm({...eventForm, endDate: e.target.value})}
+                        className="form-input"
+                      />
+                    </div>
+                    <div className="form-group">
+                      <label className="form-label">
+                        End Time
+                      </label>
+                      <input
+                        type="time"
+                        value={eventForm.endTime}
+                        onChange={(e) => setEventForm({...eventForm, endTime: e.target.value})}
+                        className="form-input"
+                      />
+                    </div>
+                  </div>
+                  
+                  <div className="form-group">
+                    <label className="form-label">
+                      Location
+                    </label>
+                    <input
+                      type="text"
+                      value={eventForm.location}
+                      onChange={(e) => setEventForm({...eventForm, location: e.target.value})}
+                      className="form-input"
+                      placeholder="Enter location (optional)"
+                    />
+                  </div>
+                  
+                  <div className="form-group">
+                    <label className="form-label">
+                      Color
+                    </label>
+                    <div className="color-picker">
+                      {colors.map(color => (
+                        <button
+                          key={color.value}
+                          onClick={() => setEventForm({...eventForm, color: color.value})}
+                          className={`color-button ${eventForm.color === color.value ? 'selected' : ''}`}
+                          style={{ backgroundColor: color.value }}
+                        />
+                      ))}
+                    </div>
+                  </div>
+
+                  {/** repeat */}
+                  <div className="form-group">
+                    <label className="form-label">
+                      Repeat
+                    </label>
+                    <select
+                      value={eventForm.repeat}
+                      onChange={(e) => setEventForm({...eventForm, repeat: e.target.value})}
+                      className="form-select"
+                    >
+                      <option value="none">None</option>
+                      <option value="daily">Daily</option>
+                      <option value="weekly">Weekly</option>
+                      <option value="monthly">Monthly</option>
+                      <option value="weekdays">Weekdays Only</option>
+                      
+                    </select>
+                  </div>
+                </div>
+                
+                <div className="modal-footer">
+                  <div className="modal-footer-left">
+                    {editingEvent && (
+                      <button
+                        onClick={() => deleteEvent(editingEvent._id)}
+                        className="delete-button"
+                      >
+                        <Trash2 className="icon-small" />
+                        Delete
+                      </button>
+                    )}
+                  </div>
+                  <div className="modal-footer-right">
+                    <button
+                      onClick={() => setShowEventModal(false)}
+                      className="cancel-button"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      onClick={saveEvent}
+                      className="save-button"
+                    >
+                      {editingEvent ? 'Update' : 'Create'}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
+      ): (
+        <Login setLoggedIn={setLoggedIn} supabase={supabase} fetchEvents={fetchEvents} setUser={setUser} />
       )}
-    </div>
+      {/* Loading Widget 
+        
+        {isLoading && <LoadingWidget />}
+        */}
+
+    </>
   );
 };
 

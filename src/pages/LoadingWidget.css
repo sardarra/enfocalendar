@@ -1,0 +1,51 @@
+.loading-widget,
+.loading-widget * {
+  box-sizing: border-box;
+}
+
+.center {
+    position: absolute;
+  width: 98vw;
+height: 90vh;
+left: 0;
+top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.loading-widget {
+  position: relative;
+}
+.rectangle-19 {
+  background: #d9d9d9;
+  border-radius: 20px;
+  width: 462px;
+  height: 301px;
+  position: absolute;
+  left: 0px;
+  top: 0px;
+}
+.loading-text {
+  color: #000000;
+  text-align: center;
+  font-family: "Inter-Regular", sans-serif;
+  font-size: 64px;
+  font-weight: 400;
+  position: absolute;
+  left: 76px;
+  top: 75px;
+  width: 310px;
+  height: 37px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.loader {
+  width: 48px;
+  height: 48px;
+  position: absolute;
+  left: 207px;
+  top: 170px;
+  overflow: visible;
+}
