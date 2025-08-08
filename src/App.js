@@ -29,7 +29,7 @@ const CalendarApp = () => {
   const supabase = createClient(supabaseUrl, supabaseKey);
 
   // URL for backend API
-  const devMode = true;
+  const devMode = false;
   const backendUrl = devMode ? 'http://localhost:4000' : 'https://enfocalendar-backend-production.up.railway.app';
 
 
