@@ -223,11 +223,9 @@ body {
 
 /* Week View Grid - Override for time-based layout */
 .calendar-grid.week-view {
-  grid-template-columns: repeat(7, 1fr);
-  flex: 1;
+
   overflow-y: auto;
-  min-height: 0; /* Allow proper flex behavior */
-  height: calc(100vh - 120px); /* Match side panel height */
+
 }
 
 .calendar-grid.month-view {
@@ -374,11 +372,7 @@ body {
 
 /* Time Grid Lines */
 .time-grid {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
+
   pointer-events: none;
 
   cursor: url('images/Pencil.png'), auto;

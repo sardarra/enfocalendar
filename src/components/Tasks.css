@@ -44,7 +44,7 @@
 .task-modal{
     border: 1px dotted black;
 
-    position: absolute;
+    position: fixed;
     left: 0;
     top: 0;
 
@@ -55,7 +55,9 @@
     justify-content: center;
     align-items: center;
 
-    background: rgba(0, 0, 0, 0.091)
+    background: rgba(0, 0, 0, 0.091);
+
+    z-index: 2000;
 
 }
 

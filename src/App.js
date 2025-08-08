@@ -1633,6 +1633,7 @@ const CalendarApp = () => {
               {view === 'day' && renderDayView()}
             </div>
           </div>
+
         </div>
 
 
