@@ -1,0 +1,53 @@
+.timer {
+
+    width: 100%;
+    height: 138px;
+
+    display: flex;
+    /*space between*/
+    justify-content: space-between;
+}
+
+.timer-display {
+
+    width: calc(100% - 34px - 8px);
+
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+.timer-display h3 {
+    font-size: 15px;
+}
+.timer-button {
+    align-self: left;
+    width: 34px;
+
+    background-color: black;
+    color: white;
+    border: none;
+    border-radius: 8px;
+}
+.time {
+    display: flex;
+    width: 100%;
+    height: 41px;
+    border: 2px solid black;
+    border-radius: 8px;
+
+    align-items: center;
+    justify-content: space-evenly;
+
+}
+
+.time-running {
+    display: flex;
+    width: 100%;
+    height: 110px;
+    border: 2px solid black;
+    border-radius: 8px;
+
+    align-items: center;
+    justify-content: space-evenly;
+
+}

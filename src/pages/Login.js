@@ -7,20 +7,30 @@ import './Login.css';
 function Login({ setLoggedIn, supabase, fetchEvents, setUser }) {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const [creatingAccount, setCreatingAccount] = useState(false);
     // const { loginWithRedirect } = useAuth0();
 
     async function signUpNewUser() {
         const { data, error } = await supabase.auth.signUp({
-            email: 'valid.email@supabase.io',
-            password: 'example-password',
+            email: email,
+            password: password,
             options: {
             emailRedirectTo: 'https://example.com/welcome',
             },
         });
+        
+
+        if(error){
+            alert("Error creating account: \n" + error);
+            return;
+        }
+        await handleLogin();
     }
 
 
     async function signInWithGoogle() {
+        alert('Currently Unavailable. Try using your Email instead. \nSorry for the inconvenience.')
+        /*
         const { data, error } = await supabase.auth.signInWithOAuth({
             provider: 'google',
         });
@@ -29,6 +39,7 @@ function Login({ setLoggedIn, supabase, fetchEvents, setUser }) {
             console.error("Google sign-in failed:", error.message);
             return;
         }
+            */
         //if ( !error ) {
         //    console.log("Login successful");
         //    setLoggedIn(true);
@@ -72,43 +83,77 @@ function Login({ setLoggedIn, supabase, fetchEvents, setUser }) {
         }
     };
 
-    
+
 
 
 
     return (
         <div className="login">
 
-            
-            <div id='login-box' className="login-box" >
-                <form onKeyDown={handleKeyDown}>
-                    <div className="log-in-with-email">Log in with Email</div>
-                    <div className="group-1">
-                        <input className="rectangle-17" onChange={(e) => setEmail(e.target.value)} placeholder="Email or Username"></input>
+            {!creatingAccount ? 
+                
+                <div id='login-box' className="login-box" >
+                    <form onKeyDown={handleKeyDown}>
+                        <div className="log-in-with-email">Log in with Email</div>
+                        <div className="group-1">
+                            <input className="rectangle-17" onChange={(e) => setEmail(e.target.value)} placeholder="Email or Username"></input>
+                            
+                        </div>
+                        <div className="group-2">
+                            <input className="rectangle-17" onChange={(e) => setPassword(e.target.value)} type="password" placeholder="Password"></input>
+                        </div>
                         
-                    </div>
-                    <div className="group-2">
-                        <input className="rectangle-17" onChange={(e) => setPassword(e.target.value)} type="password" placeholder="Password"></input>
-                    </div>
+                    </form>
+                    <div className="forgot-password" onClick={() => alert("Not Available. Create a new account.")}>Forgot Password</div>
+                    <div className="create-account" onClick={() => setCreatingAccount(true)}>Create Account</div>
                     
-                </form>
-                <div className="forgot-password">Forgot Password</div>
-                <div className="create-account">Create Account</div>
-                
-                
-                
-                <button className="login-button" onClick={handleLogin}>
-                    <div className="log-in">Log in</div>
-                </button>
-                <button className="login-button login-with-google-button" onClick={signInWithGoogle}>
+                    
+                    
+                    <button className="login-button" onClick={handleLogin}>
+                        <div className="log-in">Log in</div>
+                    </button>
+                    <button className="login-button login-with-google-button" onClick={signInWithGoogle}>
 
-                    <div className="log-in" >Log in with Google</div>
-                </button>
-                
-            </div>
+                        <div className="log-in" >Log in with Google</div>
+                    </button>
+                    
+                </div>
+            : 
+                <div id='login-box' className="login-box" >
+                    <form onKeyDown={handleKeyDown}>
+                        <div className="log-in-with-email">Create Account with Email</div>
+                        <div className="group-1">
+                            <input className="rectangle-17" onChange={(e) => setEmail(e.target.value)} placeholder="Email"></input>
+                            
+                        </div>
+                        <div className="group-2">
+                            <input className="rectangle-17" onChange={(e) => setPassword(e.target.value)} type="password" placeholder="Password"></input>
+                        </div>
+                        
+                        
+                    </form>
+
+                    <div className="create-account" onClick={() => setCreatingAccount(false)}>Log In with Existing Account</div>
+                    
+                    
+                    
+                    <button className="login-button" onClick={signUpNewUser}>
+                        <div className="log-in">Create Account</div>
+                    </button>
+                    <button className="login-button login-with-google-button" onClick={signInWithGoogle}>
+
+                        <div className="log-in" >Create Account with Google</div>
+                    </button>
+                    
+                </div>
             
-            <div className="log-in-to-enfocalendar">Log in to Enfocalendar</div>
-            <img className="line-2" src="line-20.svg" />
+            
+            }
+                <div className="log-in-to-enfocalendar">Sign In to Enfocalendar</div>
+                <img className="line-2" src="line-20.svg" />
+                
+
+
         </div>
 
     );

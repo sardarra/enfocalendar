@@ -6,6 +6,12 @@
   padding: 0;
 }
 
+@font-face {
+  font-family: "Patrick Hand";
+  src: url("./fonts/PatrickHand-Regular.ttf") format("truetype");
+  font-weight: normal;
+  font-style: normal;
+}
 
 
 body {
@@ -18,27 +24,34 @@ body {
 /* App Container */
 .app-container {
   min-height: 100vh;
+  max-height: 100vh; /* Prevent exceeding viewport */
   display: flex;
   flex-direction: column;
-
+  overflow: hidden; /* Prevent page scrolling */
 }
 
 /* Header Styles */
 .header {
   background: white;
-  border-bottom: 1px solid #000000;
-
+  border-bottom: 2px solid #000000;
   padding: 1rem 2rem;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  /*box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);*/
+  flex-shrink: 0;
+  height: 80px; /* Fixed header height */
+  min-height: 80px;
+  max-height: 80px;
+  
+
 }
 
 .header-left {
   display: flex;
   align-items: center;
   gap: 1rem;
+  flex: 1; /* Allow to grow/shrink as needed */
+  min-width: 0; /* Prevent overflow */
 }
 
 .app-title {
@@ -48,6 +61,12 @@ body {
   font-size: 1.5rem;
   font-weight: 700;
   color: #1e293b;
+}
+
+.logo {
+  width: 50px;
+  height: auto;
+  flex-shrink: 0; /* Don't let logo get crushed */
 }
 
 .app-icon {
@@ -76,6 +95,7 @@ body {
   display: flex;
   align-items: center;
   gap: 1.5rem;
+  
 }
 
 .navigation {
@@ -84,9 +104,9 @@ body {
 }
 
 .nav-button {
-  padding: 0.5rem;
-  background: transparent;
-  border: 1px solid #e2e8f0;
+  padding: 0.3rem;
+  background: white;
+  border: 2px solid #000000;
   border-radius: 6px;
   color: #64748b;
   cursor: pointer;
@@ -96,6 +116,14 @@ body {
 .nav-button:hover {
   background: #f1f5f9;
   border-color: #cbd5e1;
+}
+
+.nav-button, 
+.new-event-button,
+.view-button,
+.today-button {
+  min-height: 20px; /* iOS recommended minimum touch target */
+  min-width: 20px; /* iOS recommended minimum touch target */
 }
 
 .current-date-display {
@@ -109,15 +137,17 @@ body {
 .view-switcher {
   display: flex;
   background: #f1f5f9;
-  border-radius: 8px;
-  padding: 2px;
+  border-radius: 10px;
+  padding: 3px;
+  border: 2px solid black;
+  flex-shrink: 0; /* Prevent shrinking */
 }
 
 .view-button {
-  padding: 0.5rem 1rem;
+  padding: 0.25rem 1rem;
   background: transparent;
   border: none;
-  border-radius: 6px;
+  border-radius: 8px;
   color: #64748b;
   font-weight: 500;
   cursor: pointer;
@@ -129,6 +159,7 @@ body {
   background: white;
   color: #1e293b;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  border: 2px solid black;
 }
 
 .view-button:hover:not(.active) {
@@ -140,40 +171,40 @@ body {
   align-items: center;
   gap: 0.5rem;
   padding: 0.5rem 1rem;
-  background: #3b82f6;
-  border: none;
+  background: #000000;
+  border: 2px solid black;
   border-radius: 6px;
-  color: white;
+  color: rgb(255, 255, 255);
   font-weight: 500;
   cursor: pointer;
   transition: all 0.2s;
 }
 
 .new-event-button:hover {
-  background: #2563eb;
+  background: #ffffff;
+  color: black;
 }
 
-/* Calendar Container */
 .calendar-container {
   flex: 1;
-  padding: 2rem;
+  padding: 20px; /* Reduced padding */
   overflow: hidden;
-
-
-  
+  display: flex;
+  flex-direction: column;
 }
 
 /* Month View Grid */
 .calendar-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  
   background: #e2e8f0;
   border-radius: 8px;
   overflow: hidden;
-  /*box shadow with position of 0,4,28.2, black color, and blur of 28.2*/
   box-shadow: 0 4px 28.2px rgba(0, 0, 0, 0.1);
   cursor: url('images/Pencil.png'), auto;
+  flex: 1; /* Take remaining height */
+  min-height: 0; /* Allow shrinking */
+  height: calc(100vh - 120px); /* Match side panel height */
 }
 
 .calendar-grid .calendar-day,
@@ -186,13 +217,23 @@ body {
   cursor: url('images/Pencil.png'), auto !important;
 }
 
+.calendar-grid {
+  border: 2px solid #000000;
+}
+
 /* Week View Grid - Override for time-based layout */
 .calendar-grid.week-view {
   grid-template-columns: repeat(7, 1fr);
- 
-  height: calc(100vh - 200px); /* Dynamic height based on viewport */
+  flex: 1;
   overflow-y: auto;
-  min-height: 600px;
+  min-height: 0; /* Allow proper flex behavior */
+  height: calc(100vh - 120px); /* Match side panel height */
+}
+
+.calendar-grid.month-view {
+  /*allow scrolling month view*/
+  overflow-y: auto;
+  overflow-x: auto;
 }
 
 .day-header {
@@ -214,6 +255,8 @@ body {
   transition: all 0.2s;
   display: flex;
   flex-direction: column;
+
+  
 }
 
 .calendar-day:hover {
@@ -371,6 +414,7 @@ body {
   color: white;
   padding: 4px 8px;
   border-radius: 4px;
+  border: 2px solid black;
   cursor: pointer;
   transition: all 0.2s;
   z-index: 5;
@@ -477,6 +521,8 @@ body {
   background: white;
   border-radius: 8px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+
+  border: 2px solid #000000;
 }
 
 .day-view-title.today-number {
@@ -502,6 +548,8 @@ body {
 }
 
 .day-event {
+
+  border: 2px solid #000000;
   background: white;
   padding: 1rem;
   border-radius: 8px;
@@ -552,7 +600,7 @@ body {
   width: 100%;
   padding: 1rem;
   background: #f8fafc;
-  border: 2px dashed #cbd5e1;
+  border: 2px solid #000000;
   border-radius: 8px;
   color: #64748b;
   font-weight: 500;
@@ -600,6 +648,7 @@ body {
 }
 
 .modal-title {
+  font-family: "Patrick Hand", cursive;
   font-size: 1.25rem;
   font-weight: 700;
   color: #1e293b;
@@ -645,7 +694,7 @@ body {
 .form-textarea {
   width: 100%;
   padding: 0.75rem;
-  border: 1px solid #d1d5db;
+  border: 2px solid #000000;
   border-radius: 6px;
   font-size: 1rem;
   transition: all 0.2s;
@@ -687,6 +736,39 @@ body {
   border-color: #1e293b;
   box-shadow: 0 0 0 2px white, 0 0 0 4px #1e293b;
 }
+
+.day-box-container {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+
+  /* space elements evenly */
+  justify-content: space-between;
+}
+
+.day-box {
+  width: 5vw;
+  height: 5vw;
+  max-width: 52px;
+  max-height: 52px;
+  border: 2px solid #000000;
+  border-radius: 8px;
+
+  background-color: white;
+  
+}
+
+.day-box:hover {
+  background-color: #000000;
+  color: white;
+
+  border-color: #3b82f6;
+  animation: ease 0.7s forwards;
+  transform: scale(1.2);
+
+
+}
+
 
 .modal-footer {
   display: flex;
@@ -771,106 +853,254 @@ body {
   height: 24px;
 }
 
-/* Responsive Design */
-@media (max-width: 768px) {
+/* Tablet - Start expanding header */
+@media (max-width: 886px) {
   .header {
+    /* Allow header to expand */
+    height: auto;
+    min-height: 80px;
+    max-height: none;
+    padding: 1rem;
     flex-direction: column;
     gap: 1rem;
-    padding: 1rem;
-    height: auto;
+    align-items: stretch;
   }
-
+  
+  .header-left {
+    justify-content: center;
+    flex: none;
+    order: 1;
+  }
+  
   .header-right {
-    flex-wrap: wrap;
+    justify-content: center;
+    flex: none;
     gap: 1rem;
+    order: 2;
+    flex-wrap: wrap;
   }
-
-  .current-date-display {
-    min-width: auto;
-    order: -1;
+  
+  /* Make controls more spacious */
+  .navigation {
+    gap: 0.5rem;
   }
-
-  .calendar-container {
-    padding: 1rem;
+  
+  .view-switcher {
+    flex: 1;
+    max-width: 300px;
   }
-
-  .calendar-day {
-    min-height: 80px;
-  }
-
-  /* Week view mobile adjustments */
-  .calendar-grid.week-view {
-    height: calc(100vh - 250px);
-  }
-
-  .week-day-header {
+  
+  .view-button {
+    flex: 1;
     padding: 0.5rem;
-    font-size: 0.875rem;
   }
-
-  .time-slot-label {
-    font-size: 0.625rem;
-  }
-
-  .week-event .event-title {
-    font-size: 0.75rem;
-  }
-
-  .week-event .event-time {
-    font-size: 0.625rem;
-  }
-
-  .form-row {
-    grid-template-columns: 1fr;
-  }
-
-  .modal-container {
-    margin: 1rem;
-    max-width: none;
-  }
-
-  .day-view {
-    max-width: none;
+  
+  .new-event-button {
+    padding: 0.5rem 1rem;
+    flex: 1;
+    max-width: 200px;
+    justify-content: center;
   }
 }
 
+
+
+/* Small mobile - More compact but still accessible */
 @media (max-width: 480px) {
+  .header {
+    min-height: 90px;
+    padding: 1rem;
+    gap: 1rem;
+  }
+  
   .header-left {
+    padding: 0.5rem 0;
+  }
+  
+  .header-right {
+    gap: 1rem;
+  }
+  
+  /* Make everything reasonably sized */
+  .nav-button {
+    padding: 0.6rem;
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: 6px;
+  }
+  
+  .new-event-button {
+    padding: 0.6rem 1rem;
+    min-height: 44px;
+    font-size: 0.95rem;
+    border-radius: 6px;
+  }
+  
+  .view-switcher {
+    padding: 4px;
+    border-radius: 10px;
+  }
+  
+  .view-button {
+    padding: 0.8rem;
+    font-size: 0.95rem;
+    min-height: 44px;
+    border-radius: 6px;
+    font-weight: 600;
+  }
+  
+  .logo {
+    width: 42px;
+  }
+}
+
+/* Extra small screens - Compact but accessible */
+@media (max-width: 360px) {
+  .header {
+    min-height: 95px;
+    padding: 1rem 0.75rem;
+    gap: 1rem;
+  }
+  
+  .header-left {
+    padding: 0.5rem 0;
+  }
+  
+  .header-right {
+    gap: 1rem;
+  }
+  
+  /* Compact but still touch-friendly */
+  .navigation {
+    justify-content: center;
+    gap: 0.75rem;
+  }
+  
+  .nav-button {
+    padding: 0.7rem;
+    min-width: 46px;
+    min-height: 46px;
+    border-radius: 8px;
+  }
+  
+  .new-event-button {
+    width: 100%;
+    padding: 0.7rem;
+    min-height: 46px;
+    font-size: 1rem;
+    border-radius: 8px;
+    font-weight: 600;
+  }
+  
+  .view-switcher {
+    padding: 5px;
+    border-radius: 12px;
+  }
+  
+  .view-button {
+    padding: 0.9rem;
+    font-size: 1rem;
+    min-height: 46px;
+    border-radius: 8px;
+    font-weight: 700;
+  }
+}
+
+/* Update the main content area to account for expanded header */
+@media (max-width: 886px) {
+  .app-main-content {
     flex-direction: column;
-    align-items: flex-start;
-    gap: 0.5rem;
+    /* Header is now variable height, so calculate remaining space */
+    min-height: calc(100vh - 80px); /* Fallback */
   }
-
-  .app-title {
-    font-size: 1.25rem;
+  
+  .calendar-container {
+    padding: 10px;
+    /* Account for larger header on mobile */
+    height: calc(100vh - 120px);
+    overflow-y: auto;
   }
-
-  .calendar-day {
-    min-height: 60px;
-    padding: 0.25rem;
-  }
-
-  .day-number {
-    width: 20px;
-    height: 20px;
-    font-size: 0.875rem;
-  }
-
-  .event-item {
-    font-size: 0.625rem;
-  }
-
-  .modal-backdrop {
-    padding: 0.5rem;
-  }
-
-  /* Week view mobile adjustments */
+  
+  .calendar-grid,
   .calendar-grid.week-view {
-    height: calc(100vh - 300px);
+    height: 100%;
+    min-height: 300px;
   }
+}
 
-  .week-day-header {
-    padding: 0.25rem;
-    font-size: 0.75rem;
+
+
+@media (max-width: 480px) {
+  .calendar-container {
+    height: calc(100vh - 110px);
   }
+}
+
+@media (max-width: 360px) {
+  .calendar-container {
+    height: calc(100vh - 115px);
+  }
+}
+
+/* Accessibility improvements */
+@media (prefers-reduced-motion: reduce) {
+  .nav-button,
+  .view-button,
+  .new-event-button,
+  .today-button {
+    transition: none;
+  }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .header {
+    border-bottom: 3px solid #000000;
+  }
+  
+  .nav-button,
+  .view-switcher,
+  .new-event-button {
+    border: 3px solid #000000;
+  }
+}
+
+
+/* Enhanced focus states for keyboard navigation */
+.nav-button:focus,
+.view-button:focus,
+.new-event-button:focus,
+.today-button:focus {
+  outline: 3px solid #3b82f6;
+  outline-offset: 2px;
+}
+
+/* Smooth transitions for header expansion */
+.header {
+  transition: all 0.3s ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header {
+    transition: none;
+  }
+}
+
+
+
+/* Ensure proper flex layout for main content */
+.app-main-content {
+  display: flex;
+  flex: 1;
+  min-height: 0; /* Important: allows flex children to shrink */
+  overflow: hidden;
+  padding: 0; /* Remove any padding that might cause overflow */
+}
+
+/* Calendar main content */
+.calendar-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0; /* Important: allows flex children to shrink */
 }

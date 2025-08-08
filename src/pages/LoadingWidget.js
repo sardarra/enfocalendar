@@ -1,13 +1,21 @@
+
 import './LoadingWidget.css';
-export default function LoadingWidget() {
+export default function LoadingWidget({isLoading}) {
     return (
-        <div className="center">
-            <div className="loading-widget">
-                <div className="rectangle-19"></div>
-                <div className="loading-text">Loading</div>
-                <img className="loader" src="loader0.svg" />
-            </div>  
-        </div>
+        <>
+            {isLoading ? 
+            
+            <div className="center">
+                <div className='box'>
+                    <div className='loading' >Loading Events</div>
+                    <div className='loader' />
+                </div>
+            </div> 
+            
+            : ''
+            }
+            
+        </>
         
     );
 }
