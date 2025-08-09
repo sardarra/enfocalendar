@@ -18,7 +18,7 @@ import { createClient } from '@supabase/supabase-js'
 import {setCookie, getCookie, deleteCookie, setViewPreference, getViewPreference, getTasks, setTask, removeTaskByName} from './cookies.js';
 
 // images
-import logo from './images/Name.png';
+import logo from './images/Logo.png';
 
 
 
@@ -29,7 +29,7 @@ const CalendarApp = () => {
   const supabase = createClient(supabaseUrl, supabaseKey);
 
   // URL for backend API
-  const devMode = false;
+  const devMode = true;
   const backendUrl = devMode ? 'http://localhost:4000' : 'https://enfocalendar-backend-production.up.railway.app';
 
 

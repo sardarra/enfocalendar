@@ -1,4 +1,5 @@
 import React, { useEffect, useState }  from "react";
+import useScreenSize from "../handleResize";
 
 import cityIMG from '../images/city.png';
 import './Login.css';
@@ -8,14 +9,15 @@ function Login({ setLoggedIn, supabase, fetchEvents, setUser }) {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [creatingAccount, setCreatingAccount] = useState(false);
+    const screenSize = useScreenSize();
     // const { loginWithRedirect } = useAuth0();
 
     async function signUpNewUser() {
         const { data, error } = await supabase.auth.signUp({
-            email: email,
-            password: password,
-            options: {
-            emailRedirectTo: 'https://example.com/welcome',
+                email: email,
+                password: password,
+                options: {
+                emailRedirectTo: 'https://example.com/welcome',
             },
         });
         
@@ -54,7 +56,7 @@ function Login({ setLoggedIn, supabase, fetchEvents, setUser }) {
             password: password,
         });
         if (error) {
-            console.error("Login failed:", error.message);
+            alert("Couldn't sign you in. Double-check your email and password.");
             return;
         }
 
@@ -149,7 +151,7 @@ function Login({ setLoggedIn, supabase, fetchEvents, setUser }) {
             
             
             }
-                <div className="log-in-to-enfocalendar">Sign In to Enfocalendar</div>
+                <div className="log-in-to-enfocalendar">{screenSize.width >= 1070 ? "Sign In with Enfocalendar" : ""}</div>
                 <img className="line-2" src="line-20.svg" />
                 
 

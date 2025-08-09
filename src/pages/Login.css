@@ -224,3 +224,26 @@
   transform: translate(0px, -0.5px);
   overflow: visible;
 }
+
+@media (max-width: 1070px) {
+  .login {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .login-box {
+    position: relative;
+    left: 0;
+
+  }
+}
+
+@media (max-width: 360px){
+  .login-box {
+    width: calc(100% - 15px);
+
+  }
+  .forgot-password, .create-account {
+
+  }
+}
