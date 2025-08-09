@@ -20,7 +20,7 @@ export default function Tasks({
     const [loading, setLoading] = useState(false);
 
     // Set up api
-    const devMode = true;
+    const devMode = false;
     const backendUrl = devMode ? 'http://localhost:4000' : 'https://enfocalendar-backend-production.up.railway.app';
     const tasksAPI = new TasksAPI(backendUrl);
     
