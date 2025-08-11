@@ -30,19 +30,9 @@
 }
 
 .login-box {
-    background: linear-gradient(
-        180deg,
-        rgba(170, 170, 170, 0.52) 0%,
-        rgba(115, 115, 115, 0.52) 100%
-    );
+    background: white;
     border-radius: 21px;
-    border-width: 1px;
-    border-style: solid;
-    border-color: linear-gradient(
-        0deg,
-        rgba(217, 217, 217, 0.52) 0%,
-        rgba(115, 115, 115, 0.52) 100%
-    );
+    border: 2px solid black;
     
     
     width: 369.01px;
@@ -51,7 +41,7 @@
     left: 106px;
 
     box-shadow: 0px 0px 63.1px  rgba(0, 0, 0, 0.507);
-    backdrop-filter: blur(5px);
+
 }
 
 
@@ -225,7 +215,7 @@
   overflow: visible;
 }
 
-@media (max-width: 1070px) {
+@media (max-width: 1219px) {
   .login {
     display: flex;
     justify-content: center;
@@ -236,6 +226,7 @@
     left: 0;
 
   }
+
 }
 
 @media (max-width: 360px){
@@ -243,7 +234,6 @@
     width: calc(100% - 15px);
 
   }
-  .forgot-password, .create-account {
 
-  }
 }
+

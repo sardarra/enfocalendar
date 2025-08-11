@@ -9,40 +9,29 @@ import timerSound from '../assets/tiemr.mp3';
 
 
 
-export default function Timer() {
-    const [isRunning, setIsRunning] = useState(false);
+export default function Timer({
+    isRunning,
+    workTime,
+    breakTime,
+    isWorkTime,
+    currentTime,
+    setIsRunning,
+    setWorkTime,
+    setBreakTime,
+    setIsWorkTime,
+    setCurrentTime,
+    intervalRef,
+    playSound
+}) {
 
-    const [workTime, setWorkTime] = useState(25*60);
-    const [breakTime, setBreakTime] = useState(5*60);
-    const [isWorkTime, setIsWorkTime] = useState(true);
-    const [currentTime, setCurrentTime] = useState(25*60);
 
-    const intervalRef = useRef(null)
 
-    const playSound = () => {
-        const audio = new Audio(timerSound);
-        audio.play().catch(e => console.log('Audio play failed:', e));
-    };
+
+
 
     //timer logic
 
-    useEffect (() => {
-        clearInterval(intervalRef.current);
-        if (isRunning && currentTime > 0){
-            intervalRef.current = setInterval(() => {
-                setCurrentTime(prev => prev - 1);
-            }, 1000)
 
-        }
-        else if(currentTime === 0) {
-            // switch modes
-            setIsWorkTime(!isWorkTime);
-            setCurrentTime(isWorkTime ? workTime : breakTime);
-            playSound();
-        }
-
-        return () => clearInterval(intervalRef.current);
-    }, [isRunning, currentTime, isWorkTime, workTime, breakTime]);
 
 
     const handleStartTimer = () => {

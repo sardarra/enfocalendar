@@ -15,7 +15,7 @@ import { createClient } from '@supabase/supabase-js'
 
 // cookies
 
-import {setCookie, getCookie, deleteCookie, setViewPreference, getViewPreference, getTasks, setTask, removeTaskByName} from './cookies.js';
+import {setViewPreference, getViewPreference} from './cookies.js';
 
 // images
 import logo from './images/Logo.png';
@@ -43,6 +43,8 @@ const CalendarApp = () => {
 
   const [currentDate, setCurrentDate] = useState(new Date());
   const [view, setView] = useState(getViewPreference()); // month, week, day
+
+  
   const [events, setEvents] = useState([]);
   const [showEventModal, setShowEventModal] = useState(false);
   const [showClassModal, setShowClassModal] = useState(false);
@@ -1096,6 +1098,8 @@ const CalendarApp = () => {
       }
     }
     getUser();
+
+
   }, []);
   useEffect(() => {
     if (loggedIn && user) {
@@ -1600,7 +1604,7 @@ const CalendarApp = () => {
                   className={`view-button ${view === viewType ? 'active' : ''}`}
                 >
 
-                  {screenSize.width > 420 ? viewType : "M"}
+                  {screenSize.width > 420 ? viewType : viewType.substring(0,1).toUpperCase()}
                 </button>
               ))}
             </div>
@@ -2208,7 +2212,7 @@ const CalendarApp = () => {
 
       </div>
     ) : (
-      <Login setLoggedIn={setLoggedIn} supabase={supabase} fetchEvents={fetchEvents} setUser={setUser} />
+      <Login setLoggedIn={setLoggedIn} supabase={supabase} fetchEvents={fetchEvents} setUser={setUser} devMode={devMode} />
     )}
   </>
   );

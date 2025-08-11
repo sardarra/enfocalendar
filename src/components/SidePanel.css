@@ -28,6 +28,15 @@
 
 
 }
+#x {
+  border: none;
+  background: none;
+}
+.place-horizontally {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+}
 
 .side-panel-section {
   margin-bottom: 1.5rem;
@@ -138,4 +147,32 @@
     font-size: 0.7rem;
     margin-bottom: 0.75rem;
   }
+}
+
+@media (max-width: 480px){
+  .side-panel-integrated{ 
+    height: calc(100vh - 178px);
+  }
+}
+
+#show-sidebar-button {
+  position: absolute;
+  bottom: 0;
+  border: 2px solid black;
+  background: rgb(171, 171, 255);
+  color: rgb(0, 0, 0);
+  width: 75px;
+  height: 75px;
+  border-radius: 50%;
+  font-weight: 500;
+
+  transition: 0.2s;
+}
+
+#show-sidebar-button:hover {
+  background: black;
+  color: white;
+  border-color: white;
+
+
 }
