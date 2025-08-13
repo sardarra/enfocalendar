@@ -33,7 +33,7 @@ body {
 /* Header Styles */
 .header {
   background: white;
-  border-bottom: 2px solid #000000;
+
   padding: 1rem 2rem;
   display: flex;
   justify-content: space-between;
@@ -43,8 +43,7 @@ body {
   min-height: 80px;
   max-height: 80px;
 
-    box-shadow: 0 4px 28.2px rgba(0, 0, 0, 0.1);
-  
+    box-shadow: 4px 4px 16px rgba(0, 0, 0, 0.247);  
 
 }
 
@@ -107,12 +106,13 @@ body {
 
 .nav-button {
   padding: 0.3rem;
-  background: white;
-  border: 2px solid #000000;
+  background: rgb(228, 228, 228);
+  border: none;
   border-radius: 6px;
   color: #64748b;
   cursor: pointer;
   transition: all 0.2s;
+      box-shadow: 4px 4px 16px rgba(0, 0, 0, 0.247);
 }
 
 .nav-button:hover {
@@ -141,8 +141,9 @@ body {
   background: #f1f5f9;
   border-radius: 10px;
   padding: 3px;
-  border: 2px solid black;
+  border: none;
   flex-shrink: 0; /* Prevent shrinking */
+      box-shadow: 4px 4px 16px rgba(0, 0, 0, 0.247);
 }
 
 .view-button {
@@ -160,8 +161,7 @@ body {
 .view-button.active {
   background: white;
   color: #1e293b;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
-  border: 2px solid black;
+
 }
 
 .view-button:hover:not(.active) {
@@ -180,6 +180,7 @@ body {
   font-weight: 500;
   cursor: pointer;
   transition: all 0.2s;
+      box-shadow: 4px 4px 16px rgba(0, 0, 0, 0.247);
 }
 
 .new-event-button:hover {
@@ -200,9 +201,9 @@ body {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   background: #e2e8f0;
-  border-radius: 8px;
+  border-radius: 20px;
   overflow: hidden;
-  box-shadow: 0 4px 28.2px rgba(0, 0, 0, 0.1);
+  box-shadow: 4px 4px 16px rgba(0, 0, 0, 0.247);
   cursor: url('images/Pencil.png'), auto;
   flex: 1; /* Take remaining height */
   min-height: 0; /* Allow shrinking */
@@ -219,9 +220,7 @@ body {
   cursor: url('images/Pencil.png'), auto !important;
 }
 
-.calendar-grid {
-  border: 2px solid #000000;
-}
+
 
 /* Week View Grid - Override for time-based layout */
 .calendar-grid.week-view {
@@ -516,9 +515,9 @@ body {
   padding: 1rem;
   background: white;
   border-radius: 8px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    box-shadow: 4px 4px 16px rgba(0, 0, 0, 0.247);
 
-  border: 2px solid #000000;
+
 }
 
 .day-view-title.today-number {
@@ -545,12 +544,12 @@ body {
 
 .day-event {
 
-  border: 2px solid #000000;
+
   background: white;
   padding: 1rem;
   border-radius: 8px;
   border-left: 4px solid #3b82f6;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    box-shadow: 4px 4px 16px rgba(0, 0, 0, 0.247);
   cursor: pointer;
   transition: all 0.2s;
 }
@@ -596,12 +595,14 @@ body {
   width: 100%;
   padding: 1rem;
   background: #f8fafc;
-  border: 2px solid #000000;
+    box-shadow: 4px 4px 16px rgba(0, 0, 0, 0.247);
   border-radius: 8px;
   color: #64748b;
   font-weight: 500;
   cursor: pointer;
   transition: all 0.2s;
+
+  border:none;
 }
 
 .add-event-button:hover {

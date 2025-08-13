@@ -105,7 +105,7 @@ const SidePanel = ({
                   onClick={() => onNewClass()}
                   className="quick-action-button"
                 >
-                  <BookOpen className="icon-small" />
+
                   Add Class
                 </button>
                 
@@ -113,7 +113,7 @@ const SidePanel = ({
                   onClick={() => onNewStudy()}
                   className="quick-action-button"
                 >
-                  <Clock className="icon-small" />
+
                   Add Study Session
                 </button>
                 
@@ -121,7 +121,7 @@ const SidePanel = ({
                   onClick={() => onNewEvent('event')}
                   className="quick-action-button"
                 >
-                  <Calendar className="icon-small" />
+
                   Add Other Event
                 </button>
               </div>

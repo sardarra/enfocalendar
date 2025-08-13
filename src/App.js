@@ -20,7 +20,7 @@ import {setViewPreference, getViewPreference} from './cookies.js';
 // images
 import logo from './images/Logo.png';
 
-
+import moment from 'moment';
 
 const CalendarApp = () => {
 
@@ -455,14 +455,16 @@ const CalendarApp = () => {
 
   // Get events for a specific date
   const getEventsForDate = (date) => {
-    const dateStr = date.toISOString().split('T')[0];
+    const dateStr = moment(date).format('YYYY-MM-DD');
 
     const mongoEvents = events.filter(event => 
-      event.startDate <= dateStr && event.endDate >= dateStr
+      moment(event.startDate).format('YYYY-MM-DD') <= dateStr && 
+      moment(event.endDate).format('YYYY-MM-DD') >= dateStr
     );
 
     const localEventsForDate = localEvents.filter(event =>
-      event.startDate <= dateStr && event.endDate >= dateStr
+      moment(event.startDate).format('YYYY-MM-DD') <= dateStr && 
+      moment(event.endDate).format('YYYY-MM-DD') >= dateStr
     );
 
     return [...mongoEvents, ...localEventsForDate];
@@ -1000,7 +1002,8 @@ const CalendarApp = () => {
 
   // Render day view
   const renderDayView = () => {
-    const dayEvents = getEventsForDate(currentDate);
+
+    const dayEvents = getEventsForDate(currentDate); // currentDate is the correct date
     const isToday = currentDate.toDateString() === new Date().toDateString();
     
     return (

@@ -22,9 +22,10 @@
     justify-content: space-between;
 
     background: white;
+        box-shadow: 4px 4px 80px  rgba(0, 0, 0, 0.294);
 }
 .login-box {
-    display: box;
+    display: box;  
     border: 2px solid black;
     border-radius: 16px;
     padding-left: 32px;
@@ -34,6 +35,7 @@
 
     width: 369px;
     height: 565px;
+    box-shadow: 0px 0px 24px  rgba(0, 0, 0, 0.294);
 }
 
 .log-in-with-email {
@@ -64,19 +66,25 @@
     width: 100%;
     border: 2px solid black;
     border-radius: 8px;
-    background: white;
-    transition: 1s;
+    background-color: white;
+
 
     padding: 17px;
     text-align: left;
     font-size: 14px;
     
-    
+      transition: all 0.2s;
+
+      font-size: 1.2rem;
+      color: black;
+
+
 }
 
 .login-button:hover {
-
-    background: linear-gradient(45deg, blue, red);
+    background-color: black;
+    
+    color: white;
 }
 .login-with-google-button {
     margin-top: 0px;
