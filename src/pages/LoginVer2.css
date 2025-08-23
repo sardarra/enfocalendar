@@ -6,23 +6,29 @@
 
     color: black;
 
-    background: linear-gradient(45deg, rgb(248, 248, 255), #ecf0fd);
+    background: linear-gradient(45deg, #D9E4E7, #D7DDFF);
     font-family: sans-serif;
 }
 .login-greater-box {
     width: 80%;
     max-width: 1034px;
     height: 704px;
-    border: 2px solid black;
-    border-radius: 16px;
+    /*linear gradient border with 3 stops*/
+    border: 0.5px solid transparent;
+
+    border-radius: 50px;
+
+
+
+    
     padding: 70px;
 
     display: flex;
     align-items: center;
     justify-content: space-between;
 
-    background: white;
-        box-shadow: 4px 4px 80px  rgba(0, 0, 0, 0.294);
+    background: rgba(255, 255, 255, 0.14) padding-box, linear-gradient(45deg, #ffffff17, #ffffff, #ffffff22) border-box;
+    box-shadow: inset 0px 4px 20px rgba(255, 255, 255, 0.40), inset 0px -2px 12px rgba(0, 0, 0, 0.253);
 }
 .login-box {
     display: box;  
@@ -35,7 +41,7 @@
 
     width: 369px;
     height: 565px;
-    box-shadow: 0px 0px 24px  rgba(0, 0, 0, 0.294);
+
 }
 
 .log-in-with-email {
@@ -55,6 +61,8 @@
 
     padding: 15px;
     margin-bottom: 9px;
+
+    background-color: transparent;
 }
 
 .forgot-password, .create-account {
@@ -66,7 +74,7 @@
     width: 100%;
     border: 2px solid black;
     border-radius: 8px;
-    background-color: white;
+    background-color: rgba(255, 255, 255, 0);
 
 
     padding: 17px;

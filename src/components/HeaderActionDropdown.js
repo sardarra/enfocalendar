@@ -1,9 +1,22 @@
 import './HeaderActionDropdown.css';
-export default function HeaderActionDropdown({ title, handleLogout, toggleSidePanel }) {
+export default function HeaderActionDropdown({ title, handleLogout, toggleSidePanel, handleImportAndSave }) {
     
     const handleImport = () => {
-        // Logic to handle import from ICAL
-        alert('Import from ICAL not available yet');
+        const fileInput = document.createElement('input');
+        fileInput.type = 'file';
+        fileInput.accept = '.ics';
+        fileInput.onchange = async (event) => {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = async (e) => {
+                    const content = e.target.result;
+                    await handleImportAndSave(content);
+                };
+                reader.readAsText(file);
+            }
+        };
+        fileInput.click();
     };
     const renderOptions = () => {
         if (title === 'View') {

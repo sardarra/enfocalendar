@@ -22,6 +22,8 @@ import logo from './images/Logo.png';
 
 import moment from 'moment';
 
+import ICAL from 'ical.js';
+
 const CalendarApp = () => {
 
   const supabaseUrl = 'https://neriqcpypbujmnkhlaao.supabase.co';
@@ -30,7 +32,7 @@ const CalendarApp = () => {
 
   // URL for backend API
   const devMode = false;
-  const backendUrl = devMode ? 'http://localhost:4000' : 'https://enfocalendar-backend-production.up.railway.app';
+  const backendUrl = devMode ? 'http://localhost:4000' : 'https://site--enfocalendar-backend--42t79f57dcdb.code.run';
 
 
   const [loggedIn, setLoggedIn] = useState(false);
@@ -513,7 +515,61 @@ const CalendarApp = () => {
     
 
 
+  // function that creates a new event from an ical file 
+  const handleImport = async (fileContent) => {
+    try{
 
+      const jcalData = ICAL.parse(fileContent);
+      const comp = new ICAL.Component(jcalData);
+      const events = comp.getAllSubcomponents('vevent');
+
+      //cinvert ical events to our event format
+      for (const event of events) {
+
+        const formatDate = (icalTime) => icalTime.toJSDate().toISOString().split('T')[0];
+        
+        const formatTime = (icalTime) => {
+          const d = icalTime.toJSDate();
+          return d.toTimeString().split(' ')[0].substring(0, 5); // "HH:MM"
+        }
+        const icalEvent= new ICAL.Event(event);
+
+        const newEvent = {
+          title: icalEvent.summary || 'Untitled Event',
+          description: icalEvent.description || '',
+          startDate: formatDate(icalEvent.startDate),
+          endDate: formatDate(icalEvent.endDate),
+          startTime: formatTime(icalEvent.startDate), // "HH:MM" format
+          endTime: formatTime(icalEvent.endDate), // "HH:MM" format
+          location: icalEvent.location,
+          color: '#3b82f6',
+          createdBy: user.id,
+          repeat: 'none'
+        };
+
+        //set the event form data 
+        setEventForm(newEvent);
+
+        //save the event
+        try{
+          const response = await fetch(backendUrl + '/calendar/data', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(newEvent)
+          });
+
+          if (!response.ok) {
+            throw new Error('Failed to save event');
+          }
+        } catch (error) {
+          console.error('Error saving imported event:', error);
+        }
+      }
+    } catch (error) {
+      console.error('Error importing iCal file:', error);
+    }
+    await fetchEvents(); // Refresh events after import
+  };
 
   
 
@@ -1541,16 +1597,19 @@ const CalendarApp = () => {
               title={"View"}
               handleLogout={handleLogout}
               toggleSidePanel={toggleSidePanel}
+              handleImportAndSave={handleImport}
             />
             <HeaderActionDropdown
               title={"Import"}
               handleLogout={handleLogout}
               toggleSidePanel={toggleSidePanel}
+              handleImportAndSave={handleImport}
             />
             <HeaderActionDropdown
               title={"Account"}
               handleLogout={handleLogout}
               toggleSidePanel={toggleSidePanel}
+              handleImportAndSave={handleImport}
             />
 
             {/**

@@ -17,7 +17,7 @@ function Login({ setLoggedIn, supabase, fetchEvents, setUser, devMode }) {
     const screenSize = useScreenSize();
     // const { loginWithRedirect } = useAuth0();
 
-    const siteURL= devMode ? 'http://localhost:3000' : 'https://www.enfocalendar.com/';
+    const siteURL= devMode ? 'http://localhost:3000' : 'https://app.enfocalendar.com/';
 
     async function signUpNewUser() {
         const { data, error } = await supabase.auth.signUp({
